@@ -13,12 +13,16 @@ public class CourseStudentDto {
     private String courseName;
     private String courseDescription;
     private Integer deckCount;
+    private String grade;
+    private Integer studentCount;
     private List<String> teacherNames;
 
     public CourseStudentDto(Course course) {
         this.courseId = course.getId();
         this.courseName = course.getName();
         this.courseDescription = course.getDescription();
+        this.grade = course.getGrade();
+        this.studentCount = course.getStudents() == null ? 0 : course.getStudents().size();
     }
 
     public CourseStudentDto(Course course, Integer deckCount, List<String> teacherNames) {

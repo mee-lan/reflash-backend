@@ -49,7 +49,7 @@ public class Deck {
 
     public Deck() {
         this.notes = new ArrayList<>();
-        this.crt = LocalDate.now()
+        this.crt = LocalDate.now(ZoneId.of("UTC"))
                 .atStartOfDay(ZoneId.of("UTC"))
                 .toEpochSecond();
     }

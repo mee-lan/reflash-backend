@@ -41,7 +41,7 @@ public class FlashcardService {
     @PreAuthorize("hasRole('STUDENT')")
     @Transactional
     public void updateFlashcards(List<FlashcardDto> dtos, Integer deckId, Integer userId) {
-        System.out.println(System.currentTimeMillis()/1000);
+
         //check if the deck is accessible to the user
         Deck deck = deckRepository.getDeckByIdIfAccessibleByStudent(deckId, userId)
                 .orElseThrow(() -> new RuntimeException("Deck not found: " + deckId));
@@ -95,12 +95,15 @@ public class FlashcardService {
         return all of these
      */
 
+    @Transactional
     public FlashcardsCollectionDto getDeckStudent(Integer deckId, Integer userId, boolean expiredDueDate) {
         //check if the deck is accessible to the user
         Deck deck = deckRepository.getDeckByIdIfAccessibleByStudent(deckId, userId)
                 .orElseThrow(() -> new RuntimeException("Deck not found: " + deckId));
 
         long deckCrt = deck.getCrt();
+
+        studentRepository.lockForStudy(userId).orElseThrow();
 
         //1. RETRIEVE NEW NOTES
         List<Note> newNotes = flashcardRepository.getOrphanNotes(deckId, userId,  PageRequest.of(0, 20));
@@ -133,7 +136,7 @@ public class FlashcardService {
         //TODO: shouldn't today be calculated based on NPT or timezone of the user?
 	List<Flashcard> reviewCards = null;
 	if(expiredDueDate) {
-		long todaySeconds = LocalDate.now()
+		long todaySeconds = LocalDate.now(ZoneId.of("UTC"))
 			.atStartOfDay(ZoneId.of("UTC"))
 			.toEpochSecond();
 		long today = (todaySeconds - deckCrt) / 86400L;

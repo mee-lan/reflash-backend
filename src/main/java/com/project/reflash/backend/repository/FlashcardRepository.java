@@ -96,7 +96,7 @@ public interface FlashcardRepository extends JpaRepository<Flashcard, Integer> {
                                     join f.student s
                             WHERE d.id = :deckId
                                 AND f.type = 'REVIEW'
-                                    AND f.due < :today
+                                    AND f.due <= :today
                                                 AND s.id = :studentId
             """)
     List<Flashcard> getReviewCardsForStudentDueDateExpired(@Param("deckId") Integer deckId, @Param("today") Long today, @Param("studentId") Integer studentId);

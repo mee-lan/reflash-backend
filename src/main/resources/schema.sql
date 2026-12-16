@@ -43,7 +43,7 @@ CREATE TABLE courses
 
 CREATE TABLE course_teacher
 (
-    course_id  INT AUTO_INCREMENT NOT NULL,
+    course_id  INT NOT NULL,
     teacher_id INT NOT NULL,
     PRIMARY KEY (course_id, teacher_id),
     FOREIGN KEY (course_id) REFERENCES courses (id),
@@ -52,7 +52,7 @@ CREATE TABLE course_teacher
 
 CREATE TABLE course_student
 (
-    course_id  INT AUTO_INCREMENT NOT NULL,
+    course_id  INT NOT NULL,
     student_id INT NOT NULL,
     PRIMARY KEY (course_id, student_id),
     FOREIGN KEY (course_id) REFERENCES courses (id),
@@ -100,6 +100,7 @@ CREATE TABLE flashcards
     left_count INT,
     due        BIGINT,
     student_id INT,
+    CONSTRAINT unique_student_note UNIQUE (student_id, note_id),
     FOREIGN KEY (note_id) REFERENCES notes (id),
     FOREIGN KEY (student_id) REFERENCES students (id)
 );

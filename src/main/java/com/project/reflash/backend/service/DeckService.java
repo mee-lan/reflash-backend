@@ -76,7 +76,11 @@ public class DeckService {
         return courseRepository.getTeachersOfCourse(courseId, userId).stream().map(TeacherDto::new).toList();
     }
 
-    public void createDeck(DeckCreationDto deckCreationDto) {
+    @PreAuthorize("hasRole('TEACHER')")
+    public void createDeck(DeckCreationDto deckCreationDto, Integer teacherId) {
+        if (!courseRepository.existsByIdAndTeachers_Id(deckCreationDto.getCourseId(), teacherId)) {
+            throw new org.springframework.security.access.AccessDeniedException("Course is not assigned to this teacher");
+        }
         Deck deck = new Deck();
         deck.setName(deckCreationDto.getDeckName());
         deck.setDescription(deckCreationDto.getDeckDescription());

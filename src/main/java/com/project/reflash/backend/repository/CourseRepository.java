@@ -26,6 +26,8 @@ public interface CourseRepository extends JpaRepository<Course, Integer >, JpaSp
     @Query("SELECT t from Course c JOIN c.teachers t WHERE c.id = :courseId AND t.id = :teacherId")
     public List<Teacher> getTeachersOfCourse(@Param("courseId") Integer courseId, @Param("teacherId") Integer teacherId);
 
+    boolean existsByIdAndTeachers_Id(Integer id, Integer teacherId);
+
     @Query("Select c from Course c")
     public List<Course> getAllCourses();
 }

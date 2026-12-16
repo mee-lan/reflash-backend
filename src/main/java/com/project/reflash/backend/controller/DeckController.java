@@ -45,8 +45,8 @@ public class DeckController {
 
     @PreAuthorize("hasRole('TEACHER')")
     @PostMapping("/teacher/empty-deck")
-    public ResponseEntity<ApiResponse> createDeck(@RequestBody DeckCreationDto deckCreationDto) {
-        deckService.createDeck(deckCreationDto);
+    public ResponseEntity<ApiResponse> createDeck(@RequestBody DeckCreationDto deckCreationDto, @AuthenticationPrincipal TeacherUserDetails teacher) {
+        deckService.createDeck(deckCreationDto, teacher.getId());
         return new ResponseEntity<ApiResponse>(new ApiResponse("Deck Created Successfully"), HttpStatus.OK);
     }
 

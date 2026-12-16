@@ -1,107 +1,56 @@
 package com.project.reflash.backend.config;
 
-import com.project.reflash.backend.exception_handling.CustomAccessDeniedHandler;
 import com.project.reflash.backend.exception_handling.CustomBasicAuthenticationEntryPoint;
-import com.project.reflash.backend.repository.AdministratorRepository;
-import com.project.reflash.backend.repository.StudentRepository;
-import com.project.reflash.backend.repository.TeacherRepository;
+import com.project.reflash.backend.repository.*;
 import com.project.reflash.backend.service.security.DatabaseUserDetailsService;
-import com.project.reflash.backend.utils.GlobalConstants;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.context.DelegatingSecurityContextRepository;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.cors.*;
+import java.util.Arrays;
+import java.util.List;
 
 @Configuration
-@EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfiguration {
-
-    @Autowired
-    StudentRepository studentRepository;
-
-    @Autowired
-    TeacherRepository teacherRepository;
-
-    @Autowired
-    AdministratorRepository administratorRepository;
-
     @Bean
-    public SecurityFilterChain getSecurityFilterChain(HttpSecurity http) throws Exception {
-        http.authorizeHttpRequests((config)-> {
-            config.requestMatchers("/h2-console/**","/css/**", "/templates/**", "/isAuthenticated", "/register", "/previewMeetingMinute", "/login").permitAll();
-            config.requestMatchers("/api/**").authenticated();
-        });
-
-
-        http.httpBasic(config-> {
-
-            config.securityContextRepository(new DelegatingSecurityContextRepository(new HttpSessionSecurityContextRepository(), new RequestAttributeSecurityContextRepository()));
-
-            //handles authorization exception
-            config.authenticationEntryPoint(new CustomBasicAuthenticationEntryPoint());
-        });
-
-
-
-        //handles access denied exception
-        http.exceptionHandling(config-> {
-            config.accessDeniedHandler(new CustomAccessDeniedHandler());
-        });
-
-
-        //stores the security context in the request object as well as the http session object
-        http.securityContext((config)-> {
-            config.securityContextRepository(new DelegatingSecurityContextRepository(new HttpSessionSecurityContextRepository(), new RequestAttributeSecurityContextRepository()));
-        });
-
-
-        //by default all the POST routes are csrf protected
-        //TODO: for now CSRF is disabled, will configure later
-        http.csrf(AbstractHttpConfigurer::disable);
-
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        var contexts = new HttpSessionSecurityContextRepository();
+        http.authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/public/**").permitAll()
+                .requestMatchers("/api/**").authenticated()
+                .anyRequest().permitAll());
+        http.securityContext(context -> context.securityContextRepository(contexts));
+        http.httpBasic(basic -> basic.securityContextRepository(contexts)
+                .authenticationEntryPoint(new CustomBasicAuthenticationEntryPoint()));
         http.cors(Customizer.withDefaults());
-
-        //NOTE: this is for h2 database urls to work fine
-        http.headers(AbstractHttpConfigurer::disable);
-
+        // Default session CSRF protection and response headers remain enabled.
+        http.logout(logout -> logout.disable()); // Explicit POST controller invalidates the session.
         return http.build();
     }
-
-
-    //configuring the CORS
     @Bean
-    public WebMvcConfigurer corsConfigurer() {
-        return new WebMvcConfigurer() {
-            @Override
-            public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/**")
-                        .allowedOrigins("https://kushvlshresthv.github.io", GlobalConstants.FRONTEND_URL, "http://localhost:5173" )
-                        .allowedMethods("*")
-                        .allowCredentials(true);
-            }
-        };
+    public CorsConfigurationSource corsConfigurationSource(@Value("${reflash.cors.origins}") String origins) {
+        var config = new CorsConfiguration();
+        config.setAllowedOrigins(Arrays.stream(origins.split(",")).map(String::trim).filter(s -> !s.isBlank()).toList());
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("Content-Type", "Authorization", "role", "X-CSRF-TOKEN"));
+        config.setAllowCredentials(true);
+        var source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
     }
     @Bean
-    public UserDetailsService userDetailsService() {
-        return new DatabaseUserDetailsService(studentRepository, teacherRepository, administratorRepository);
+    public UserDetailsService userDetailsService(StudentRepository students, TeacherRepository teachers, AdministratorRepository admins) {
+        return new DatabaseUserDetailsService(students, teachers, admins);
     }
-
     @Bean
-    public PasswordEncoder getPasswordEncoder() {
-        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
-    }
+    public PasswordEncoder passwordEncoder() { return PasswordEncoderFactories.createDelegatingPasswordEncoder(); }
 }

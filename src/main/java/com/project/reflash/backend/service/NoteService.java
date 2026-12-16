@@ -23,21 +23,21 @@ public class NoteService {
         this.deckRepository = deckRepository;
     }
 
-    public void createNote(NoteCreationDto noteCreationDto) {
+    public void createNote(NoteCreationDto noteCreationDto, Integer teacherId) {
 
-        Note note = getNoteFromDto(noteCreationDto);
+        Note note = getNoteFromDto(noteCreationDto, teacherId);
         noteRepository.save(note);
     }
 
-    public void createNotes(List<NoteCreationDto> noteCreationDtos) {
-        List<Note> notes = noteCreationDtos.stream().map(this::getNoteFromDto).toList();
+    public void createNotes(List<NoteCreationDto> noteCreationDtos, Integer teacherId) {
+        List<Note> notes = noteCreationDtos.stream().map(dto -> getNoteFromDto(dto, teacherId)).toList();
         noteRepository.saveAll(notes);
     }
 
-    private Note getNoteFromDto(NoteCreationDto noteCreationDto) {
+    private Note getNoteFromDto(NoteCreationDto noteCreationDto, Integer teacherId) {
         //TODO: verify this method properly
-        Deck deck = deckRepository.findById(noteCreationDto.getDeckId())
-                .orElseThrow(() -> new RuntimeException("Deck not found with id: " + noteCreationDto.getDeckId()));
+        Deck deck = deckRepository.getDeckByIdIfAccessibleByTeacher(noteCreationDto.getDeckId(), teacherId)
+                .orElseThrow(() -> new org.springframework.security.access.AccessDeniedException("Deck is not assigned to this teacher"));
         Note note = new Note();
 
         note.setFront(noteCreationDto.getFront());

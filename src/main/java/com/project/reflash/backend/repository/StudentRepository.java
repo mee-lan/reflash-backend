@@ -21,6 +21,10 @@ public interface StudentRepository extends JpaRepository<Student, Integer>, JpaS
                 @Param("section") String section,
                 @Param("roll") String roll);
 
+        @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+        @Query("SELECT s FROM Student s WHERE s.id = :id")
+        Optional<Student> lockForStudy(@Param("id") Integer id);
+
         @Query("Select s from Student s where s.grade= :grade")
         List<Student> getAllStudentsByGrade(@Param("grade") String grade);
 

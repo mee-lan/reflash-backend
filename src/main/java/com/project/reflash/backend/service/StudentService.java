@@ -60,4 +60,26 @@ public class StudentService {
 
         studentRepository.save(student);
     }
+    public StudentDto getProfile(Integer studentId) {
+        return new StudentDto(studentRepository.findById(studentId).orElseThrow());
+    }
+
+    @org.springframework.beans.factory.annotation.Value("${reflash.demo.enabled}")
+    private boolean demo;
+
+    @jakarta.transaction.Transactional
+    public void updateProfile(Integer studentId, com.project.reflash.backend.dto.StudentProfileEditDto dto) {
+        if (demo) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN,
+                "Shared demo profiles are read-only so everyone can use the same login.");
+        Student student = studentRepository.findById(studentId).orElseThrow();
+        if (!passwordEncoder.matches(dto.oldPassword(), student.getPassword())) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN, "Current password is incorrect.");
+        }
+        student.setFirstName(dto.firstName().trim());
+        student.setLastName(dto.lastName().trim());
+        if (dto.newPassword() != null && !dto.newPassword().isBlank()) {
+            if (dto.newPassword().length() < 12) throw new IllegalArgumentException("Password must have at least 12 characters");
+            student.setPassword(passwordEncoder.encode(dto.newPassword()));
+        }
+    }
 }

@@ -27,7 +27,6 @@ public class DatabaseUserDetailsService implements UserDetailsService {
     private final StudentRepository studentRepository;
     private final TeacherRepository teacherRepository;
     private final AdministratorRepository administratorRepository;
-    private UserDetails userDetails;
 
     public DatabaseUserDetailsService(StudentRepository studentRepository, TeacherRepository teacherRepository, AdministratorRepository administratorRepository) {
         this.studentRepository = studentRepository;
@@ -40,7 +39,8 @@ public class DatabaseUserDetailsService implements UserDetailsService {
         HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
 
         String role = request.getHeader("role");
-        log.info("Loading user {} with role {}", username, role);
+        if (role == null || role.isBlank()) throw new UsernameNotFoundException("Role is required");
+        UserDetails userDetails;
 
         if (role.trim().equalsIgnoreCase("STUDENT")) {
             Student student = loadStudentForAuthentication(username);
@@ -57,7 +57,7 @@ public class DatabaseUserDetailsService implements UserDetailsService {
                     administrator.getLastName(),
                     administrator.getUsername(), administrator.getPassword(), administrator.getEmail());
         } else {
-            throw new InvalidRoleException();
+            throw new UsernameNotFoundException("Invalid role");
         }
         return userDetails;
     }

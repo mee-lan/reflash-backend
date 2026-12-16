@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 public class LoginLogoutController {
 //    @PreAuthorize("hasRole('STUDENT')")
-    @GetMapping("/login")
+    @GetMapping("/api/auth/login")
     public ResponseEntity<ApiResponse> tryLogin(HttpSession session, Authentication authentication) {
 
         if(authentication.getPrincipal() instanceof TeacherUserDetails teacherUserDetails) {
@@ -42,17 +42,17 @@ public class LoginLogoutController {
         return new ResponseEntity<ApiResponse>(new ApiResponse(ResponseMessage.LOGIN_SUCCESSFUL, student), HttpStatus.OK);
     }
 
-    @GetMapping("/api/logout")
+    @org.springframework.web.bind.annotation.PostMapping("/api/auth/logout")
     public ResponseEntity<ApiResponse> logout(HttpServletRequest request, HttpServletResponse response, Authentication authentication) {
         if(authentication != null){
             //clear the SecurityContextHolder and the following code also invalidates the HttpSession
             new SecurityContextLogoutHandler().logout(request, response, authentication);
         }
-        System.out.println("logging out:::");
+
         return ResponseEntity.ok().body(new ApiResponse(ResponseMessage.LOGOUT_SUCCESSFUL));
     }
 
-    @GetMapping("/isAuthenticated")
+    @GetMapping("/api/auth/session")
     public ResponseEntity<ApiResponse> isAuthenticated(Authentication authentication) {
 
         if (authentication != null && !authentication.getName().equals("anonymous") && !authentication.getName().equals("anonymousUser")) {

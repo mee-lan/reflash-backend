@@ -23,8 +23,9 @@ public class GeminiController {
         this.geminiService = geminiService;
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('TEACHER')")
     @PostMapping("/generate-flashcards")
-    public ResponseEntity<ApiResponse> generateFlashcards(@RequestBody AIFlashCardGenerationRequestDto aiFlashCardGenerationRequest) {
+    public ResponseEntity<ApiResponse> generateFlashcards(@jakarta.validation.Valid @RequestBody AIFlashCardGenerationRequestDto aiFlashCardGenerationRequest) {
         List<Card> flashcards = geminiService.generateFlashcards(aiFlashCardGenerationRequest);
         return ResponseEntity.ok(new ApiResponse(ResponseMessage.SUCCESS, flashcards));
     }

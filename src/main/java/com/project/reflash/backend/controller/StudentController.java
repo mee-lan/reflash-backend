@@ -34,4 +34,18 @@ public class StudentController {
         studentService.createStudentProfile(studentCreationDto);
         return new ResponseEntity<ApiResponse>(new ApiResponse("Student profile created successfully"), HttpStatus.OK);
     }
+    @PreAuthorize("hasRole('STUDENT')")
+    @GetMapping("/student/profile")
+    public ResponseEntity<ApiResponse> profile(@org.springframework.security.core.annotation.AuthenticationPrincipal
+            com.project.reflash.backend.auth.user_details.StudentUserDetails student) {
+        return ResponseEntity.ok(new ApiResponse(studentService.getProfile(student.getId())));
+    }
+    @PreAuthorize("hasRole('STUDENT')")
+    @PutMapping("/student/profile")
+    public ResponseEntity<ApiResponse> updateProfile(@org.springframework.security.core.annotation.AuthenticationPrincipal
+            com.project.reflash.backend.auth.user_details.StudentUserDetails student,
+            @jakarta.validation.Valid @RequestBody com.project.reflash.backend.dto.StudentProfileEditDto dto) {
+        studentService.updateProfile(student.getId(), dto);
+        return ResponseEntity.ok(new ApiResponse("Profile updated successfully"));
+    }
 }

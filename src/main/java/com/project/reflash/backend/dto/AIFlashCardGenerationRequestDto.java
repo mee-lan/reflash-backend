@@ -8,13 +8,15 @@ import lombok.Getter;
 
 @Getter
 public class AIFlashCardGenerationRequestDto {
-    @NotEmpty(message="text is required")
+    @jakarta.validation.constraints.NotBlank
+    @jakarta.validation.constraints.Size(max=6000)
     String text;
 
+    @jakarta.validation.constraints.Size(max=500)
     String prompt;
 
     @NotNull(message="count is required")
-    @Max(value = 200, message="card count should be less than 100")
+    @Max(10)
     @Min(value = 1, message="card count should be greater than 1")
     Integer count;
 }

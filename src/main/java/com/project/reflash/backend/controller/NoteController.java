@@ -27,15 +27,15 @@ public class NoteController {
 
     @PreAuthorize("hasRole('TEACHER')")
     @PostMapping("/teacher/note")
-    public ResponseEntity<ApiResponse> createNote(@RequestBody NoteCreationDto noteCreationDto) {
-        noteService.createNote(noteCreationDto);
+    public ResponseEntity<ApiResponse> createNote(@RequestBody NoteCreationDto noteCreationDto, @AuthenticationPrincipal TeacherUserDetails teacher) {
+        noteService.createNote(noteCreationDto, teacher.getId());
         return new ResponseEntity<ApiResponse>(new ApiResponse("Note Created Successfully"), HttpStatus.OK);
     }
 
     @PreAuthorize("hasRole('TEACHER')")
     @PostMapping("/teacher/notes")
-    public ResponseEntity<ApiResponse> createNotes(@RequestBody List<NoteCreationDto> noteCreationDtos) {
-        noteService.createNotes(noteCreationDtos);
+    public ResponseEntity<ApiResponse> createNotes(@RequestBody List<NoteCreationDto> noteCreationDtos, @AuthenticationPrincipal TeacherUserDetails teacher) {
+        noteService.createNotes(noteCreationDtos, teacher.getId());
         return new ResponseEntity<ApiResponse>(new ApiResponse("Notes Created Successfully"), HttpStatus.OK);
     }
 
