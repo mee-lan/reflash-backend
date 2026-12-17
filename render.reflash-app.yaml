@@ -1,0 +1,49 @@
+# Render copies these settings from the existing service during Blueprint sync.
+# Credential values stay in Render.
+services:
+  - type: web
+    name: reflash-app
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/public/health
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: COOKIE_SECURE
+        fromService:
+          type: web
+          name: reflash-demo
+          envVarKey: COOKIE_SECURE
+      - key: GEMINI_API_KEY
+        fromService:
+          type: web
+          name: reflash-demo
+          envVarKey: GEMINI_API_KEY
+      - key: GEMINI_MODEL
+        fromService:
+          type: web
+          name: reflash-demo
+          envVarKey: GEMINI_MODEL
+      - key: SPRING_PROFILES_ACTIVE
+        fromService:
+          type: web
+          name: reflash-demo
+          envVarKey: SPRING_PROFILES_ACTIVE
+      - key: SUPABASE_BUCKET
+        fromService:
+          type: web
+          name: reflash-demo
+          envVarKey: SUPABASE_BUCKET
+      - key: SUPABASE_SERVICE_KEY
+        fromService:
+          type: web
+          name: reflash-demo
+          envVarKey: SUPABASE_SERVICE_KEY
+      - key: SUPABASE_URL
+        fromService:
+          type: web
+          name: reflash-demo
+          envVarKey: SUPABASE_URL
