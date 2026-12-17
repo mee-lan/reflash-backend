@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.net.URI;
 import java.net.http.*;
 import java.time.Duration;
@@ -16,6 +18,7 @@ import java.util.Map;
 
 @Service
 public class GeminiService {
+    private static final Logger log = LoggerFactory.getLogger(GeminiService.class);
     private final ObjectMapper mapper;
     private final DemoUsageLimiter limiter;
     private final String key;
@@ -39,6 +42,15 @@ public class GeminiService {
                     .timeout(Duration.ofSeconds(25)).header("Content-Type", "application/json").header("x-goog-api-key", key)
                     .POST(HttpRequest.BodyPublishers.ofString(body)).build();
             HttpResponse<String> response = client.send(http, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) {
+                String category = "UNKNOWN";
+                try {
+                    String candidate = mapper.readTree(response.body()).path("error").path("status").asText("");
+                    if (candidate.matches("[A-Z_]{1,64}")) category = candidate;
+                } catch (Exception ignored) { /* Never log provider bodies or request credentials. */ }
+                log.warn("Gemini upstream rejected request: httpStatus={}, category={}, model={}",
+                        response.statusCode(), category, model);
+            }
             if (response.statusCode() == 429) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
                     "The free AI quota is busy or exhausted. Please try later or create cards manually.");
             if (response.statusCode() != 200) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
