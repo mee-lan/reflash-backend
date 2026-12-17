@@ -2,7 +2,7 @@
 FROM node:22-alpine AS frontend
 WORKDIR /build/frontend
 # Update this immutable revision after releasing frontend changes.
-ARG FRONTEND_REF=009f0bbff1e38496ec1fef23f77ed6eecdbe352e
+ARG FRONTEND_REF=d31f9149552062f3b1966ceac76824dbfbfa0e2e
 # Optional public walkthrough video URL, embedded by Vite at build time.
 ARG VITE_DEMO_VIDEO_URL=""
 ADD https://github.com/mee-lan/reflash-front/archive/${FRONTEND_REF}.tar.gz /tmp/frontend.tar.gz
