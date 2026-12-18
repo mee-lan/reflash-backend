@@ -4,6 +4,8 @@ Reflash connects classroom lessons to spaced-repetition practice. Teachers build
 
 **[Open the live app](https://reflash-app.onrender.com/)** · [Watch the 27-second trailer](https://reflash-app.onrender.com/#walkthrough) · [Frontend repository](https://github.com/mee-lan/reflash-front)
 
+[Try the Azure preview](https://reflash.nicecliff-e987959d.japaneast.azurecontainerapps.io/). It scales to zero when idle, so the first request can take longer.
+
 Try the student or teacher demo from the landing page with one click. The first request may take about a minute while the free host starts. Demo edits and progress reset when the app restarts.
 
 ## How it runs
